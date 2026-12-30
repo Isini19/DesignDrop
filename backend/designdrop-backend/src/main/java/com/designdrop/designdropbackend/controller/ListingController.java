@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import com.designdrop.designdropbackend.repository.ListingRepository;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/listings")
@@ -19,13 +20,19 @@ public class ListingController {
     private final ListingRepository listingRepository;
 
     // POST /api/listings/create — seller creates a new listing
+    // POST /api/listings/create — authenticated seller creates a listing
     @PostMapping("/create")
     public ResponseEntity<?> createListing(
             @RequestBody ListingRequest request,
-            @RequestParam String sellerEmail) {
+            Authentication authentication) {
         try {
+            String sellerEmail = authentication.getName();
+
             Listing listing = listingService.createListing(request, sellerEmail);
-            return ResponseEntity.ok("Listing created successfully, pending admin approval");
+
+            return ResponseEntity.ok(
+                    "Listing created successfully, pending admin approval"
+            );
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
