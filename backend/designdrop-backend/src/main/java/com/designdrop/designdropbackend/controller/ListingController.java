@@ -47,7 +47,9 @@ public class ListingController {
     // GET /api/listings/seller?email=xxx — get all listings by a seller
     @GetMapping("/seller")
     public ResponseEntity<List<Listing>> getSellerListings(
-            @RequestParam String email) {
+            Authentication authentication) {
+        String email = authentication.getName();
+
         return ResponseEntity.ok(listingService.getSellerListings(email));
     }
 
