@@ -59,15 +59,22 @@ public class ListingController {
         return ResponseEntity.ok(listingService.getPendingListings());
     }
 
-    // GET /api/listings/{id} — get single listing by ID
+
+    // GET /api/listings/{id} — get approved listing by ID
     @GetMapping("/{id}")
     public ResponseEntity<?> getListingById(@PathVariable Long id) {
         try {
             Listing listing = listingRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Listing not found"));
+
+            if (listing.getStatus() != Listing.ListingStatus.APPROVED) {
+                return ResponseEntity.notFound().build();
+            }
+
             return ResponseEntity.ok(listing);
+
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 
