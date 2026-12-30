@@ -24,7 +24,7 @@ export const getListingById = (id) => API.get(`/listings/${id}`);
 export const createListing = (data) =>
   API.post('/listings/create', data);
 export const getPendingListings = () => API.get('/listings/pending');
-export const getSellerListings = (email) => API.get(`/listings/seller?email=${email}`);
+export const getSellerListings = () => API.get('/listings/seller');
 export const approveListing = (id) => API.put(`/listings/${id}/approve`);
 export const rejectListing = (id) => API.put(`/listings/${id}/reject`);
 
