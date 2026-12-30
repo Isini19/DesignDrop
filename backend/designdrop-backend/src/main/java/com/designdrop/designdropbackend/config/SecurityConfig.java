@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/listings/*/reject").hasRole("ADMIN")
 
                         // Creating listings requires authentication
-                        .requestMatchers(HttpMethod.POST, "/api/listings/create").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/listings/create").hasRole("SELLER")
 
                         // Keep existing public browsing for categories and profiles
                         .requestMatchers("/api/categories/**").permitAll()
