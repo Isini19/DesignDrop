@@ -17,6 +17,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
@@ -35,15 +36,31 @@ public class SecurityConfig {
                 // Don't create sessions — JWT is stateless
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
+                        // Public authentication endpoints
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/listings/**").permitAll()
+
+                        // Public listing browsing
+                        .requestMatchers(HttpMethod.GET, "/api/listings").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/listings/{id}").permitAll()
+
+                        // Admin-only listing management
+                        .requestMatchers(HttpMethod.GET, "/api/listings/pending").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/listings/*/approve").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/listings/*/reject").hasRole("ADMIN")
+
+                        // Creating listings requires authentication
+                        .requestMatchers(HttpMethod.POST, "/api/listings/create").authenticated()
+
+                        // Keep existing public browsing for categories and profiles
                         .requestMatchers("/api/categories/**").permitAll()
                         .requestMatchers("/api/profile/**").permitAll()
+
                         // Everything else requires authentication
                         .anyRequest().authenticated()
                 )
+
                 // Add JWT filter before the default auth filter
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
